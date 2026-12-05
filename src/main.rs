@@ -12,6 +12,7 @@ mod pickups;
 mod player;
 mod rng;
 mod shapes;
+mod weapons;
 
 use bevy::prelude::*;
 use bevy::window::WindowResolution;
@@ -89,6 +90,7 @@ fn main() {
             collision::CollisionPlugin,
             pickups::PickupsPlugin,
             hud::HudPlugin,
+            weapons::WeaponsPlugin,
         ))
         .add_systems(Startup, spawn_camera)
         .add_systems(OnEnter(GameState::Playing), reset_score)

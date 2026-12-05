@@ -28,6 +28,7 @@ pub const FOCUS_SPEED: f32 = 130.0;
 pub const HITBOX_RADIUS: f32 = 3.0;
 pub const MAX_POWER: u8 = 4;
 pub const MAX_BOMBS: u32 = 5;
+pub const MAX_SUB_LEVEL: u8 = 3;
 const FIRE_INTERVAL: f32 = 0.075;
 const SHOT_SPEED: f32 = 950.0;
 const RESPAWN_DELAY: f32 = 1.4;
@@ -52,7 +53,37 @@ pub struct PlayerStats {
     pub lives: u32,
     pub bombs: u32,
     pub power: u8,
+    /// Secondary weapon fired alongside the main gun, and its level (1..=MAX_SUB_LEVEL).
+    pub sub: Option<SubWeapon>,
+    pub sub_level: u8,
     respawn_timer: Option<f32>,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum SubWeapon {
+    Missile,
+    Laser,
+}
+
+impl PlayerStats {
+    /// Picking up the weapon already held levels it up; a different one swaps but keeps the level.
+    pub fn equip(&mut self, weapon: SubWeapon) {
+        if self.sub == Some(weapon) {
+            self.sub_level = (self.sub_level + 1).min(MAX_SUB_LEVEL);
+        } else {
+            self.sub = Some(weapon);
+            self.sub_level = self.sub_level.max(1);
+        }
+    }
+
+    pub fn sub_label(&self) -> String {
+        let name = match self.sub {
+            None => return String::new(),
+            Some(SubWeapon::Missile) => "MSL",
+            Some(SubWeapon::Laser) => "LSR",
+        };
+        if self.sub_level >= MAX_SUB_LEVEL { format!("{name} MAX") } else { format!("{name} {}", self.sub_level) }
+    }
 }
 
 #[derive(Message)]
@@ -65,6 +96,8 @@ fn reset_stats(mut commands: Commands) {
         lives: START_LIVES,
         bombs: START_BOMBS,
         power: 1,
+        sub: None,
+        sub_level: 0,
         respawn_timer: None,
     });
 }
@@ -97,8 +130,12 @@ fn spawn_player_at(commands: &mut Commands, shapes: &Shapes, pos: Vec2, invuln: 
     });
 }
 
-fn focused(keys: &ButtonInput<KeyCode>) -> bool {
+pub fn focused(keys: &ButtonInput<KeyCode>) -> bool {
     keys.any_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight])
+}
+
+pub fn fire_held(keys: &ButtonInput<KeyCode>) -> bool {
+    keys.any_pressed([KeyCode::KeyZ, KeyCode::Space, KeyCode::KeyJ])
 }
 
 fn move_player(
@@ -143,7 +180,7 @@ fn shoot(
     let Ok((t, mut player)) = q.single_mut() else {
         return;
     };
-    if !keys.any_pressed([KeyCode::KeyZ, KeyCode::Space, KeyCode::KeyJ]) || player.fire_cd > 0.0 {
+    if !fire_held(&keys) || player.fire_cd > 0.0 {
         return;
     }
     player.fire_cd = FIRE_INTERVAL;
@@ -242,6 +279,10 @@ fn on_killed(
     fx.write(Fx::Explosion { pos: msg.pos, size: 40.0 });
     stats.lives = stats.lives.saturating_sub(1);
     stats.power = stats.power.saturating_sub(1).max(1);
+    stats.sub_level = stats.sub_level.saturating_sub(1);
+    if stats.sub_level == 0 {
+        stats.sub = None;
+    }
     stats.bombs = stats.bombs.max(START_BOMBS - 1);
     stats.respawn_timer = Some(RESPAWN_DELAY);
 }

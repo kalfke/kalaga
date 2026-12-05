@@ -2,7 +2,7 @@
 
 use bevy::prelude::*;
 
-use crate::player::{MAX_BOMBS, MAX_POWER, Player, PlayerStats};
+use crate::player::{MAX_BOMBS, MAX_POWER, Player, PlayerStats, SubWeapon};
 use crate::shapes::{Pal, Shapes};
 use crate::{GameState, HALF_H, HALF_W, Phase, Score};
 
@@ -23,6 +23,8 @@ const COLLECT_RADIUS: f32 = 22.0;
 pub enum PickupKind {
     Power,
     Bomb,
+    Missile,
+    Laser,
 }
 
 #[derive(Component)]
@@ -35,6 +37,8 @@ pub fn spawn_pickup(commands: &mut Commands, shapes: &Shapes, pos: Vec2, kind: P
     let (pal, label) = match kind {
         PickupKind::Power => (Pal::PowerUp, "P"),
         PickupKind::Bomb => (Pal::BombPickup, "B"),
+        PickupKind::Missile => (Pal::MissilePickup, "M"),
+        PickupKind::Laser => (Pal::LaserPickup, "L"),
     };
     commands
         .spawn((
@@ -99,6 +103,8 @@ fn collect(
         match p.kind {
             PickupKind::Power if stats.power < MAX_POWER => stats.power += 1,
             PickupKind::Bomb if stats.bombs < MAX_BOMBS => stats.bombs += 1,
+            PickupKind::Missile => stats.equip(SubWeapon::Missile),
+            PickupKind::Laser => stats.equip(SubWeapon::Laser),
             _ => {}
         }
         score.add(1000);

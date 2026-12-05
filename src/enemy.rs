@@ -176,7 +176,7 @@ pub fn spawn_enemy(
                 radius: 14.0,
                 half_len: 26.0,
                 score: 1500,
-                drop: if rng.chance(0.5) { Some(PickupKind::Power) } else { None },
+                drop: Some(if rng.chance(0.5) { PickupKind::Missile } else { PickupKind::Laser }),
                 armored: false,
                 ground: false,
             },

@@ -37,6 +37,11 @@ pub enum Pal {
     ShotCore,
     PowerUp,
     BombPickup,
+    MissilePickup,
+    LaserPickup,
+    Missile,
+    LaserGlow,
+    LaserCore,
     HitboxRing,
     White,
     Island,
@@ -49,7 +54,7 @@ pub enum Pal {
 }
 
 impl Pal {
-    const ALL: [Pal; 33] = [
+    const ALL: [Pal; 38] = [
         Pal::PlayerBody,
         Pal::PlayerWing,
         Pal::PlayerAccent,
@@ -74,6 +79,11 @@ impl Pal {
         Pal::ShotCore,
         Pal::PowerUp,
         Pal::BombPickup,
+        Pal::MissilePickup,
+        Pal::LaserPickup,
+        Pal::Missile,
+        Pal::LaserGlow,
+        Pal::LaserCore,
         Pal::HitboxRing,
         Pal::White,
         Pal::Island,
@@ -111,6 +121,11 @@ impl Pal {
             Pal::ShotCore => Color::srgb(1.0, 0.97, 0.95),
             Pal::PowerUp => Color::srgb(0.95, 0.3, 0.25),
             Pal::BombPickup => Color::srgb(0.25, 0.6, 1.0),
+            Pal::MissilePickup => Color::srgb(0.2, 0.7, 0.3),
+            Pal::LaserPickup => Color::srgb(0.7, 0.3, 0.95),
+            Pal::Missile => Color::srgb(0.85, 0.88, 0.92),
+            Pal::LaserGlow => Color::srgba(0.75, 0.45, 1.0, 0.55),
+            Pal::LaserCore => Color::srgb(0.97, 0.92, 1.0),
             Pal::HitboxRing => Color::srgb(1.0, 0.15, 0.2),
             Pal::White => Color::WHITE,
             Pal::Island => Color::srgb(0.27, 0.56, 0.26),

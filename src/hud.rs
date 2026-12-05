@@ -108,10 +108,11 @@ fn update_hud(
     }
     if let Ok(mut t) = texts.p1().single_mut() {
         t.0 = format!(
-            "LIVES {}   BOMBS {}   POWER {}",
+            "LIVES {}   BOMBS {}   POWER {}   {}",
             stats.lives,
             stats.bombs,
-            if stats.power >= crate::player::MAX_POWER { "MAX".to_string() } else { stats.power.to_string() }
+            if stats.power >= crate::player::MAX_POWER { "MAX".to_string() } else { stats.power.to_string() },
+            stats.sub_label(),
         );
     }
     let boss = boss.single().ok();
